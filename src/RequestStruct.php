@@ -83,6 +83,15 @@ interface RequestStruct
      *       empty `$body`. An implementation can parse such a body itself, as
      *       Symfony does for a form-urlencoded `PUT`, `PATCH`, or `DELETE`.
      *
+     *     - **`request_parse_body()` returns empty arrays once `php://input`
+     *       has been read.** It parses a form-urlencoded or multipart body
+     *       that PHP left in `php://input` only if the script has not yet read
+     *       a byte of it. An implementation that reads `php://input` for
+     *       `$bodyStream` before calling it gets an empty `$body`. An
+     *       implementation can call `request_parse_body()` first; for a
+     *       multipart body, `php://input` is then empty, as it is for a
+     *       multipart `POST`.
+     *
      * @var request_body_array
      */
     public array $body { get; }
@@ -164,6 +173,18 @@ interface RequestStruct
      *       does, an implementation can read the header from
      *       `apache_request_headers()` when `HTTP_AUTHORIZATION` is missing,
      *       which counts as some other data source.
+     *
+     *     - **`Authorization` can appear only as
+     *       `REDIRECT_HTTP_AUTHORIZATION`.** Under Apache with PHP-FPM through
+     *       `mod_proxy_fcgi`, no `$server` value holds the header unless the
+     *       server configuration adds it, as an `.htaccess` rewrite rule that
+     *       sets `HTTP_AUTHORIZATION` can. When a later rule in that file
+     *       rewrites the request to a front controller with the `[END]` flag,
+     *       `$server` has `REDIRECT_HTTP_AUTHORIZATION` instead, and
+     *       `apache_request_headers()` does not return the header. As
+     *       Diactoros does, an implementation can read
+     *       `REDIRECT_HTTP_AUTHORIZATION` when `HTTP_AUTHORIZATION` is
+     *       missing.
      *
      * @var request_headers_array
      */

@@ -31,9 +31,9 @@ interface RequestStructFactory
      * - Notes:
      *
      *     - **This method should always succeed.** All of the researched
-     *       implementations except Tempest always return a new instance, even
-     *       if they have to provide default values for missing or invalid
-     *       request elements.
+     *       implementations except Tempest, Symfony, and Nette always return a
+     *       new instance, even if they have to provide default values for
+     *       missing or invalid request elements.
      *
      *       However, Request-Interop recognizes that there may be times where
      *       catastrophic failure is appropriate, thus the allowance for

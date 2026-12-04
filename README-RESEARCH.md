@@ -323,14 +323,20 @@ Note that some of the projects do not have a constructor for the request object.
 
 ### Factory Failure
 
-Except for Tempest, in no case do any of the projects fail to create a request
-using its default arguments, typically the PHP superglobals. That is, the
-request object is always created, even if the project needs to set its own
-values for missing or invalid values.
+Except for Tempest, Symfony, and Nette, in no case do any of the projects fail
+to create a request using its default arguments, typically the PHP
+superglobals. That is, the request object is always created, even if the
+project needs to set its own values for missing or invalid values.
 
 Tempest's `RequestFactory::make()` returns the request from Diactoros
 `ServerRequestFactory::fromGlobals()`, which throws on a `REQUEST_METHOD` such
 as `G E T` or a `SERVER_PROTOCOL` such as `FOO` instead of using a default.
+
+Symfony's `createFromGlobals()` and Nette's `RequestFactory::fromGlobals()`
+throw a `TypeError` for a request whose file fields are named `h[error]` then
+`h`. For those fields, PHP gives `$_FILES['h']['name']` as a string and
+`$_FILES['h']['error']` as the array `['error' => 0]`, so each treats `h` as
+one upload and passes that array where the upload takes an integer error code.
 
 ## Superglobal Coupling
 

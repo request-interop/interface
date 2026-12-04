@@ -186,9 +186,10 @@ input stream.
         - **`REQUEST_METHOD` can be missing or lowercase.** Under the CLI,
           `$_SERVER` has no `REQUEST_METHOD`, and PHP keeps the method as the
           server passed it; for example, under Apache with `mod_php`, a
-          request sent with the method `get` gives `'get'`. An
-          implementation can uppercase the value, and use `GET` when it is
-          missing, as Symfony's `getMethod()` does.
+          request sent with the method `get` gives `'get'`. As Symfony's
+          `getMethod()` does, an implementation can uppercase the value and
+          use `GET` when it is missing, so that the property value fits the
+          `request_method_string` type.
 
 - ```php
   public request_query_array $query { get; }
@@ -298,9 +299,9 @@ input stream.
     - Notes:
 
         - **This method should always succeed.** All of the researched
-          implementations except Tempest always return a new instance, even
-          if they have to provide default values for missing or invalid
-          request elements.
+          implementations except Tempest, Symfony, and Nette always return a
+          new instance, even if they have to provide default values for
+          missing or invalid request elements.
 
           However, Request-Interop recognizes that there may be times where
           catastrophic failure is appropriate, thus the allowance for

@@ -183,9 +183,10 @@ interface RequestStruct
      *     - **`REQUEST_METHOD` can be missing or lowercase.** Under the CLI,
      *       `$_SERVER` has no `REQUEST_METHOD`, and PHP keeps the method as the
      *       server passed it; for example, under Apache with `mod_php`, a
-     *       request sent with the method `get` gives `'get'`. An
-     *       implementation can uppercase the value, and use `GET` when it is
-     *       missing, as Symfony's `getMethod()` does.
+     *       request sent with the method `get` gives `'get'`. As Symfony's
+     *       `getMethod()` does, an implementation can uppercase the value and
+     *       use `GET` when it is missing, so that the property value fits the
+     *       `request_method_string` type.
      *
      * @var request_method_string
      */

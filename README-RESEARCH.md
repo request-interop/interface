@@ -54,7 +54,7 @@ The projects offer varying levels of nominal mutability. Note that "readonly" he
 | zf1       |          | x       |
 
 
-None of the researched projects advertise immutability.
+Only nette advertises immutability.
 
 ## Superglobals
 

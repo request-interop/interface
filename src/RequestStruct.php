@@ -41,9 +41,10 @@ use UriInterop\Interface\UriStruct;
  *       code holds a reference to an element, as after
  *       `$foo = &$_GET['foo']`, a plain `$this->query = $_GET` carries that
  *       reference into the property, so a later change to `$foo` or to
- *       `$_GET['foo']` changes `$query` too. An implementation can copy each
- *       element by value, descending into nested arrays, so that the property
- *       shares no references with the superglobal.
+ *       `$_GET['foo']` changes `$query` too, and the property does not remain
+ *       independent of `$_GET`. An implementation can copy each element by
+ *       value, descending into nested arrays, so that the property shares no
+ *       references with the superglobal.
  *
  *     - **A copy of a superglobal can nest deeper than its property type
  *       allows.** PHP keeps a `$_GET`, `$_POST`, or `$_COOKIE` name with up

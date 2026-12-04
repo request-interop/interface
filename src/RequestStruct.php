@@ -87,10 +87,15 @@ interface RequestStruct
      *       has been read.** It parses a form-urlencoded or multipart body
      *       that PHP left in `php://input` only if the script has not yet read
      *       a byte of it. An implementation that reads `php://input` for
-     *       `$bodyStream` before calling it gets an empty `$body`. An
-     *       implementation can call `request_parse_body()` first; for a
-     *       multipart body, `php://input` is then empty, as it is for a
-     *       multipart `POST`.
+     *       `$bodyStream` before calling it gets an empty `$body`. For a
+     *       `POST` with `enable_post_data_reading` off, or a request whose
+     *       method is not exactly `POST`, an implementation can call
+     *       `request_parse_body()` first; for a multipart body, `php://input`
+     *       is then empty, as it is for a multipart `POST`. A second call
+     *       returns empty arrays and leaves `php://input` empty. For a `POST`
+     *       with `enable_post_data_reading` on, calling `request_parse_body()`
+     *       can leave `php://input` empty, as it does for a form-urlencoded
+     *       or JSON body.
      *
      * @var request_body_array
      */
@@ -122,11 +127,12 @@ interface RequestStruct
      *       For a `POST` with `enable_post_data_reading` off, or a request
      *       whose method is not exactly `POST`, such as `PUT`, `PATCH`, or a
      *       lowercase `post`, PHP reads the body only as the script reads
-     *       `php://input`; under CGI, seeking from the end of a freshly opened
-     *       `php://input` failed for each of them. An implementation can read
-     *       the whole body before its first seek, or encapsulate a
-     *       `php://memory` copy of `php://input`, which counts as some other
-     *       data source.
+     *       `php://input`; under CGI, seeking to a negative offset from the
+     *       end of a freshly opened `php://input` failed for each of them, and
+     *       seeking to the end reported success but left the pointer at the
+     *       start. An implementation can read the whole body before its first
+     *       seek, or encapsulate a `php://memory` copy of `php://input`, which
+     *       counts as some other data source.
      */
     public StringableStream $bodyStream { get; }
 

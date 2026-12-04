@@ -36,7 +36,7 @@ namespace RequestInterop\Interface;
  * - ```
  *   request_server_array: array<array-key, string>
  *   ```
- *     - **The `request_server_array` type is `array<string, string>` and not
+ *     - **The `request_server_array` type is `array<array-key, string>` and not
  *       `array<uppercase-string, string>`.** Some servers add `$_SERVER` keys
  *       in mixed case; for example, Microsoft IIS adds `IIS_WasUrlRewritten`.
  *
@@ -48,19 +48,20 @@ namespace RequestInterop\Interface;
  *       unusual in some situations (e.g. as header or cookie names) but are
  *       valid nonetheless.
  *
- *     - **The `request_query_array` type allows only `string`, while
- *       `request_body_array` allows any `scalar`.** The `request_query_array`
- *       values correspond to `$_GET`, which is composed only of strings.
- *       However, `request_body_array` corresponds to any parsed or decoded
- *       form of the request content body; different parsing strategies, such
- *       as `json_decode()`, may return various scalar types.
+ *     - **The `request_query_array` type allows only `string` leaf values,
+ *       while `request_body_array` allows `null` and any `scalar`.** The
+ *       `request_query_array` values correspond to `$_GET`, whose leaf values
+ *       are only strings. However, `request_body_array` corresponds to any
+ *       parsed or decoded form of the request content body; different parsing
+ *       strategies, such as `json_decode()`, may return `null` and various
+ *       scalar types.
  *
  *     - **The `*_[00-0F]` types are to enable limited recursion.** PHPStan does
- *       not handle recursive type aliases, so `request_body_array` and
- *       `request_query_array` cannot ever refer back to themselves. As a
- *       result, those type aliases refer to the `*_[00-0F]` types to enable
- *       recursion to 16 dimensions. Consumers need not use these recursion-enabling
- *       type aliases.
+ *       not handle recursive type aliases, so `request_body_array`,
+ *       `request_cookies_array`, and `request_query_array` cannot ever refer
+ *       back to themselves. As a result, those type aliases refer to the
+ *       `*_[00-0F]` types to enable recursion to 16 dimensions. Consumers need
+ *       not use these recursion-enabling type aliases.
  *
  * @phpstan-type request_cookies_array    array<array-key, string|request_cookies_array_00>
  * @phpstan-type request_cookies_array_00 array<array-key, string|request_cookies_array_01>

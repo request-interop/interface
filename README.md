@@ -47,10 +47,18 @@ input stream.
       interface only guarantees readability; writability is outside the scope
       of this package.
 
-    - **The properties and the superglobals should be decoupled from each
-      other.** For example, this means that change to `$_GET` should not
+    - **The properties and the superglobals are decoupled from each
+      other.** For example, this means that change to `$_GET` does not
       result in a corresponding change to `$query`. This is to keep the
       request object free from global mutable state.
+
+    - **A copy of a superglobal still shares its references.** When other
+      code holds a reference to an element, as after
+      `$foo = &$_GET['foo']`, a plain `$this->query = $_GET` carries that
+      reference into the property, so a later change to `$foo` or to
+      `$_GET['foo']` changes `$query` too. An implementation can copy each
+      element by value, descending into nested arrays, so that the property
+      shares no references with the superglobal.
 
 #### _RequestStruct_ Properties
 
@@ -83,6 +91,21 @@ input stream.
           allows for treating the content as either a string or a resource
           stream.
 
+        - **`php://input` is empty for a `multipart/form-data` POST.** PHP
+          parses such a body into `$_POST` and `$_FILES` without keeping it
+          for `php://input`. With `enable_post_data_reading` off, PHP leaves
+          the body in `php://input` instead, and `$_POST` and `$_FILES` stay
+          empty.
+
+        - **`subString()` with a negative offset can fail on `php://input`.**
+          For a `PUT` or `PATCH` request, or a `POST` with
+          `enable_post_data_reading` off, PHP reads the body only as the
+          script reads `php://input`; under CGI, seeking from the end of a
+          freshly opened `php://input` failed for each of them. An
+          implementation can read the whole body before its first seek, or
+          encapsulate a `php://memory` copy of `php://input`, which counts
+          as some other data source.
+
 - ```php
   public request_cookies_array $cookies { get; }
   ```
@@ -106,6 +129,17 @@ input stream.
         - Implementations MUST normalize each header field array key to
           `lower-kebab-case`.
 
+    - Notes:
+
+        - **Two headers can appear without the `HTTP_` prefix.** Most request
+          headers appear in `$server` under `HTTP_*` keys, such as
+          `HTTP_ACCEPT`. `Content-Type` and `Content-Length` also appear as
+          `CONTENT_TYPE` and `CONTENT_LENGTH`, and under Apache with
+          `mod_php` they appear only there. Under nginx with its stock
+          `fastcgi_params`, those two keys are present but empty when the
+          request has neither header, so an implementation can leave out an
+          empty one.
+
 - ```php
   public request_method_string $method { get; }
   ```
@@ -116,6 +150,15 @@ input stream.
         - Implementations SHOULD derive the property value from the
           `$server` array `'REQUEST_METHOD'` value but MAY use some
           other data source.
+
+    - Notes:
+
+        - **`REQUEST_METHOD` can be missing or lowercase.** Under the CLI,
+          `$_SERVER` has no `REQUEST_METHOD`, and PHP keeps the method as the
+          server passed it; for example, under Apache with `mod_php`, a
+          request sent with the method `get` gives `'get'`. An
+          implementation can uppercase the value, and use `GET` when it is
+          missing, as Symfony's `getMethod()` does.
 
 - ```php
   public request_query_array $query { get; }
@@ -142,6 +185,15 @@ input stream.
 
         - Implementations SHOULD populate the property value from a copy of
           the `$_SERVER` superglobal array but MAY use some other data source.
+
+    - Notes:
+
+        - **A copy of `$_SERVER` can hold values that are not strings.** PHP
+          adds `REQUEST_TIME` as an `int` and `REQUEST_TIME_FLOAT` as a
+          `float`, and when `register_argc_argv` is on, it adds `argv` as an
+          `array` and `argc` as an `int`. An implementation can cast the
+          scalar values to strings and leave out the arrays, so that the
+          property value fits the `request_server_array` type.
 
 - ```php
   public upload_structs_array $uploads { get; }
@@ -207,8 +259,9 @@ input stream.
     - Notes:
 
         - **This method should always succeed.** All of the researched
-          implementations always return a new instance, even if they have to
-          provide default values for missing or invalid request elements.
+          implementations except Tempest always return a new instance, even
+          if they have to provide default values for missing or invalid
+          request elements.
 
           However, Request-Interop recognizes that there may be times where
           catastrophic failure is appropriate, thus the allowance for
@@ -259,7 +312,7 @@ It adds no class members.
 - ```
   request_server_array: array<array-key, string>
   ```
-    - **The `request_server_array` type is `array<string, string>` and not
+    - **The `request_server_array` type is `array<array-key, string>` and not
       `array<uppercase-string, string>`.** Some servers add `$_SERVER` keys
       in mixed case; for example, Microsoft IIS adds `IIS_WasUrlRewritten`.
 
@@ -271,19 +324,20 @@ It adds no class members.
       unusual in some situations (e.g. as header or cookie names) but are
       valid nonetheless.
 
-    - **The `request_query_array` type allows only `string`, while
-      `request_body_array` allows any `scalar`.** The `request_query_array`
-      values correspond to `$_GET`, which is composed only of strings.
-      However, `request_body_array` corresponds to any parsed or decoded
-      form of the request content body; different parsing strategies, such
-      as `json_decode()`, may return various scalar types.
+    - **The `request_query_array` type allows only `string` leaf values,
+      while `request_body_array` allows `null` and any `scalar`.** The
+      `request_query_array` values correspond to `$_GET`, whose leaf values
+      are only strings. However, `request_body_array` corresponds to any
+      parsed or decoded form of the request content body; different parsing
+      strategies, such as `json_decode()`, may return `null` and various
+      scalar types.
 
     - **The `*_[00-0F]` types are to enable limited recursion.** PHPStan does
-      not handle recursive type aliases, so `request_body_array` and
-      `request_query_array` cannot ever refer back to themselves. As a
-      result, those type aliases refer to the `*_[00-0F]` types to enable
-      recursion to 16 dimensions. Consumers need not use these recursion-enabling
-      type aliases.
+      not handle recursive type aliases, so `request_body_array`,
+      `request_cookies_array`, and `request_query_array` cannot ever refer
+      back to themselves. As a result, those type aliases refer to the
+      `*_[00-0F]` types to enable recursion to 16 dimensions. Consumers need
+      not use these recursion-enabling type aliases.
 
 ## Implementations
 
@@ -294,6 +348,12 @@ Implementations MAY define additional class members not defined in these interfa
 Notes:
 
 - **Reflection does not invalidate advertisements of readonly or immutable implementations.** The ability of a consumer to use Reflection to mutate an implementation advertised as readonly or immutable does not constitute a failure to comply with Request-Interop.
+
+- **"Advertised as readonly or immutable" includes a class name or documentation that says so.** Request-Interop defines no readonly or immutable interface to implement, so an implementation named `ReadonlyRequest`, or one documented as readonly or immutable, takes on the deeply readonly or immutable requirements above.
+
+- **The [_StringableStream_][] exception's conditions are the directives of [_ReadonlyStream_][] or [_ImmutableStream_][].** A stream can meet them without implementing either interface; for example, one that opens `php://input` itself and does not expose it meets the [_ReadonlyStream_][] conditions.
+
+- **The URI and the uploads have no such exception.** In a readonly or immutable implementation, the [_UriStruct_][] in `$uri` and each [_UploadStruct_][] in `$uploads` are deeply readonly or immutable too.
 
 - **Reference implementations** are available at <https://github.com/request-interop/impl>.
 
@@ -324,9 +384,9 @@ In short:
 
 A longer answer is at [README-PSR-7.md][].
 
-### How is Request-Interop different from the [Server-Side Request and Response Objects RFC](https://wiki.php.net/rfc/response)?
+### How is Request-Interop different from the [Server-Side Request and Response Objects RFC](https://wiki.php.net/rfc/request_response)?
 
-This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays, the method string, the URI, and the uploads properties remain.
+This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays, the headers, the method string, the URI, the uploads, and the body stream properties remain.
 
 ### Why is there a separate _RequestStructFactory_ ?
 
@@ -347,6 +407,8 @@ superglobals and related environment elements.
 * * *
 
 [_Exception_]: https://php.net/Exception
+[_ImmutableStream_]: https://github.com/stream-interop/interface#immutablestream
+[_ReadonlyStream_]: https://github.com/stream-interop/interface#readonlystream
 [_RequestStruct_]: #requeststruct
 [_RequestStructFactory_]: #requeststructfactory
 [_RequestThrowable_]: #requestthrowable
@@ -362,6 +424,5 @@ superglobals and related environment elements.
 [RFC 2119]: https://datatracker.ietf.org/doc/html/rfc2119
 [RFC 8174]: https://datatracker.ietf.org/doc/html/rfc8174
 [Stream-Interop]: https://github.com/stream-interop/interface
-[The Real Difference Between a URL and a URI]: https://danielmiessler.com/blog/difference-between-uri-url/
 [Upload-Interop]: https://github.com/upload-interop/interface
 [Uri-Interop]: https://github.com/uri-interop/interface

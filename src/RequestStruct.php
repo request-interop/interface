@@ -32,10 +32,18 @@ use UriInterop\Interface\UriStruct;
  *       interface only guarantees readability; writability is outside the scope
  *       of this package.
  *
- *     - **The properties and the superglobals should be decoupled from each
- *       other.** For example, this means that change to `$_GET` should not
+ *     - **The properties and the superglobals are decoupled from each
+ *       other.** For example, this means that change to `$_GET` does not
  *       result in a corresponding change to `$query`. This is to keep the
  *       request object free from global mutable state.
+ *
+ *     - **A copy of a superglobal still shares its references.** When other
+ *       code holds a reference to an element, as after
+ *       `$foo = &$_GET['foo']`, a plain `$this->query = $_GET` carries that
+ *       reference into the property, so a later change to `$foo` or to
+ *       `$_GET['foo']` changes `$query` too. An implementation can copy each
+ *       element by value, descending into nested arrays, so that the property
+ *       shares no references with the superglobal.
  *
  * @phpstan-import-type request_cookies_array from RequestTypeAliases
  * @phpstan-import-type request_headers_array from RequestTypeAliases
@@ -75,6 +83,21 @@ interface RequestStruct
      *       the raw body content, some use a resource. A [_StringableStream_][]
      *       allows for treating the content as either a string or a resource
      *       stream.
+     *
+     *     - **`php://input` is empty for a `multipart/form-data` POST.** PHP
+     *       parses such a body into `$_POST` and `$_FILES` without keeping it
+     *       for `php://input`. With `enable_post_data_reading` off, PHP leaves
+     *       the body in `php://input` instead, and `$_POST` and `$_FILES` stay
+     *       empty.
+     *
+     *     - **`subString()` with a negative offset can fail on `php://input`.**
+     *       For a `PUT` or `PATCH` request, or a `POST` with
+     *       `enable_post_data_reading` off, PHP reads the body only as the
+     *       script reads `php://input`; under CGI, seeking from the end of a
+     *       freshly opened `php://input` failed for each of them. An
+     *       implementation can read the whole body before its first seek, or
+     *       encapsulate a `php://memory` copy of `php://input`, which counts
+     *       as some other data source.
      */
     public StringableStream $bodyStream { get; }
 
@@ -101,6 +124,17 @@ interface RequestStruct
      *     - Implementations MUST normalize each header field array key to
      *       `lower-kebab-case`.
      *
+     * - Notes:
+     *
+     *     - **Two headers can appear without the `HTTP_` prefix.** Most request
+     *       headers appear in `$server` under `HTTP_*` keys, such as
+     *       `HTTP_ACCEPT`. `Content-Type` and `Content-Length` also appear as
+     *       `CONTENT_TYPE` and `CONTENT_LENGTH`, and under Apache with
+     *       `mod_php` they appear only there. Under nginx with its stock
+     *       `fastcgi_params`, those two keys are present but empty when the
+     *       request has neither header, so an implementation can leave out an
+     *       empty one.
+     *
      * @var request_headers_array
      */
     public array $headers { get; }
@@ -113,6 +147,15 @@ interface RequestStruct
      *     - Implementations SHOULD derive the property value from the
      *       `$server` array `'REQUEST_METHOD'` value but MAY use some
      *       other data source.
+     *
+     * - Notes:
+     *
+     *     - **`REQUEST_METHOD` can be missing or lowercase.** Under the CLI,
+     *       `$_SERVER` has no `REQUEST_METHOD`, and PHP keeps the method as the
+     *       server passed it; for example, under Apache with `mod_php`, a
+     *       request sent with the method `get` gives `'get'`. An
+     *       implementation can uppercase the value, and use `GET` when it is
+     *       missing, as Symfony's `getMethod()` does.
      *
      * @var request_method_string
      */
@@ -143,6 +186,15 @@ interface RequestStruct
      *
      *     - Implementations SHOULD populate the property value from a copy of
      *       the `$_SERVER` superglobal array but MAY use some other data source.
+     *
+     * - Notes:
+     *
+     *     - **A copy of `$_SERVER` can hold values that are not strings.** PHP
+     *       adds `REQUEST_TIME` as an `int` and `REQUEST_TIME_FLOAT` as a
+     *       `float`, and when `register_argc_argv` is on, it adds `argv` as an
+     *       `array` and `argc` as an `int`. An implementation can cast the
+     *       scalar values to strings and leave out the arrays, so that the
+     *       property value fits the `request_server_array` type.
      *
      * @var request_server_array
      */

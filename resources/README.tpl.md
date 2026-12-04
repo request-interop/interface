@@ -28,6 +28,12 @@ Notes:
 
 - **Reflection does not invalidate advertisements of readonly or immutable implementations.** The ability of a consumer to use Reflection to mutate an implementation advertised as readonly or immutable does not constitute a failure to comply with Request-Interop.
 
+- **"Advertised as readonly or immutable" includes a class name or documentation that says so.** Request-Interop defines no readonly or immutable interface to implement, so an implementation named `ReadonlyRequest`, or one documented as readonly or immutable, takes on the deeply readonly or immutable requirements above.
+
+- **The [_StringableStream_][] exception's conditions are the directives of [_ReadonlyStream_][] or [_ImmutableStream_][].** A stream can meet them without implementing either interface; for example, one that opens `php://input` itself and does not expose it meets the [_ReadonlyStream_][] conditions.
+
+- **The URI and the uploads have no such exception.** In a readonly or immutable implementation, the [_UriStruct_][] in `$uri` and each [_UploadStruct_][] in `$uploads` are deeply readonly or immutable too.
+
 - **Reference implementations** are available at <https://github.com/request-interop/impl>.
 
 ## Q & A
@@ -57,9 +63,9 @@ In short:
 
 A longer answer is at [README-PSR-7.md][].
 
-### How is Request-Interop different from the [Server-Side Request and Response Objects RFC](https://wiki.php.net/rfc/response)?
+### How is Request-Interop different from the [Server-Side Request and Response Objects RFC](https://wiki.php.net/rfc/request_response)?
 
-This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays, the method string, the URI, and the uploads properties remain.
+This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays, the headers, the method string, the URI, the uploads, and the body stream properties remain.
 
 ### Why is there a separate _RequestStructFactory_ ?
 
@@ -80,6 +86,8 @@ superglobals and related environment elements.
 * * *
 
 [_Exception_]: https://php.net/Exception
+[_ImmutableStream_]: https://github.com/stream-interop/interface#immutablestream
+[_ReadonlyStream_]: https://github.com/stream-interop/interface#readonlystream
 [_RequestStruct_]: #requeststruct
 [_RequestStructFactory_]: #requeststructfactory
 [_RequestThrowable_]: #requestthrowable
@@ -95,6 +103,5 @@ superglobals and related environment elements.
 [RFC 2119]: https://datatracker.ietf.org/doc/html/rfc2119
 [RFC 8174]: https://datatracker.ietf.org/doc/html/rfc8174
 [Stream-Interop]: https://github.com/stream-interop/interface
-[The Real Difference Between a URL and a URI]: https://danielmiessler.com/blog/difference-between-uri-url/
 [Upload-Interop]: https://github.com/upload-interop/interface
 [Uri-Interop]: https://github.com/uri-interop/interface

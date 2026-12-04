@@ -46,8 +46,9 @@ The projects offer varying levels of nominal mutability. Note that "readonly" he
 | mediawiki |          | x       |
 | nette     | x        |         |
 | phalcon   | x        |         |
+| slim2     |          | x       |
 | symfony   |          | x       |
-| tempest   | x        |         |
+| tempest   |          | x       |
 | yaf       | x        |         |
 | yii2      |          | x       |
 | zf1       |          | x       |
@@ -101,7 +102,7 @@ The naming for this superglobal is less consistent than for the other supergloba
 | symfony   | `$request`         | _InputBag_ class          |      |      |        |      |
 | tempest   | `$body`            | `array`                   |      |      |        | x    |
 | yaf       | `getPost()`        | `array`                   | x    |      |        |      |
-| yii2      | `getBodyParams()`  | `array|object`            |      |      | x      | x    |
+| yii2      | `getBodyParams()`  | `array\|object`           |      |      | x      | x    |
 | zf1       | `getPost()`        | `array`                   | x    |      |        |      |
 
 ### `$_COOKIE`
@@ -256,10 +257,10 @@ Most projects provide access to `php://input` via a property or method, though t
 | joomla    | -                   | -                       |     |      |         |       |
 | klein     | `body()`            | `string`                |     | x    |         |       |
 | mediawiki | `getRawInput()`     | `string`                | x   |      |         | x     |
-| nette     | `getRawBody()`      | `string|null`           | x   | x    |         |       |
+| nette     | `getRawBody()`      | `string\|null`          | x   | x    |         |       |
 | phalcon   | `getRawBody()`      | `string`                | x   | x    |         |       |
 | slim2     | `getBody()`         | `string`                |     | x    |         |       |
-| symfony   | `getContent()`      | `string|resource`       |     |      | x       |       |
+| symfony   | `getContent()`      | `string\|resource`      |     |      | x       |       |
 | tempest   | `$raw`              | `string`                | x   |      |         |       |
 | yaf       | `getRaw()`          | `mixed`                 | x   |      |         |       |
 | yii2      | `getRawBody()`      | `string`                | x   | x    |         |       |
@@ -322,10 +323,14 @@ Note that some of the projects do not have a constructor for the request object.
 
 ### Factory Failure
 
-In no case do any of the projects fail to create a request using its default
-arguments, typically the PHP superglobals. That is, the request object is
-always created, even if the project needs to set its own values for missing or
-invalid values.
+Except for Tempest, in no case do any of the projects fail to create a request
+using its default arguments, typically the PHP superglobals. That is, the
+request object is always created, even if the project needs to set its own
+values for missing or invalid values.
+
+Tempest's `RequestFactory::make()` returns the request from Diactoros
+`ServerRequestFactory::fromGlobals()`, which throws on a `REQUEST_METHOD` such
+as `G E T` or a `SERVER_PROTOCOL` such as `FOO` instead of using a default.
 
 ## Superglobal Coupling
 
@@ -354,11 +359,11 @@ researched projects.
 | joomla    |          | x       |         |
 | klein     |          | x       |         |
 | mediawiki |          | x       |         |
-| nette     | x        |         |         |
+| nette     |          | x       |         |
 | phalcon   |          |         | x       |
 | slim2     |          | x       |         |
 | symfony   |          | x       |         |
-| tempest   | x        |         |         |
+| tempest   |          | x       |         |
 | yaf       |          | x       |         |
 | yii2      |          |         | x       |
 | zf1       |          |         | x       |

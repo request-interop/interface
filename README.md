@@ -105,9 +105,9 @@ input stream.
           second call returns empty arrays and leaves `php://input` empty,
           so a factory that calls `request_parse_body()` in each
           `newRequest()` gives its second request an empty `$body` and
-          `$bodyStream`. For a form-urlencoded or JSON `POST` with
-          `enable_post_data_reading` on, calling `request_parse_body()` can
-          leave `php://input` empty.
+          `$bodyStream`. For a `POST` with `enable_post_data_reading` on,
+          calling `request_parse_body()` can leave `php://input` empty,
+          whether the body is form-urlencoded, JSON, or of another type.
 
 - ```php
   public StreamInterop\Interface\StringableStream $bodyStream { get; }
@@ -204,7 +204,9 @@ input stream.
           `apache_request_headers()` when `HTTP_AUTHORIZATION` is missing,
           which counts as some other data source. An implementation can
           rebuild a `Basic` header from `PHP_AUTH_USER` and `PHP_AUTH_PW`,
-          as Symfony does.
+          as Symfony does. `PHP_AUTH_DIGEST` holds the header without its
+          scheme: `Digest username="u", realm="r"` gives
+          `username="u", realm="r"`.
 
         - **`Authorization` can appear only as
           `REDIRECT_HTTP_AUTHORIZATION`.** Under Apache with PHP-FPM through

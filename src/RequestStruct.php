@@ -299,8 +299,9 @@ interface RequestStruct
      *     - **An [_UploadStructFactory_][] can build this value from
      *       `$_FILES`.** Its `newUploadsFromFiles()` method returns an
      *       `upload_structs_array` indexed as the `$_FILES` fields were, and
-     *       can throw an [_UploadThrowable_][] for a `$_FILES` value that fits
-     *       no `upload_files_*` type.
+     *       can throw an [_UploadThrowable_][] for some combinations of field
+     *       names, such as a file field named `h[error]` followed by one
+     *       named `h`.
      *
      *     - **`$_FILES` is empty unless the method is exactly `POST`.** As
      *       with `$_POST`, PHP parses a `multipart/form-data` body into

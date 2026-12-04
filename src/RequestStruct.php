@@ -45,6 +45,14 @@ use UriInterop\Interface\UriStruct;
  *       element by value, descending into nested arrays, so that the property
  *       shares no references with the superglobal.
  *
+ *     - **A copy of a superglobal can nest deeper than its property type
+ *       allows.** PHP keeps a `$_GET`, `$_POST`, or `$_COOKIE` name with up
+ *       to `max_input_nesting_level` bracketed keys, 64 by default, so a copy
+ *       of `$_GET` can nest 65 arrays where `request_query_array` allows 17.
+ *       `max_input_nesting_level` is a php.ini setting that `ini_set()`
+ *       cannot change; at 16, it keeps `$_GET`, `$_POST`, and `$_COOKIE`
+ *       within 17 nested arrays.
+ *
  * @phpstan-import-type request_cookies_array from RequestTypeAliases
  * @phpstan-import-type request_headers_array from RequestTypeAliases
  * @phpstan-import-type request_body_array from RequestTypeAliases
@@ -63,6 +71,16 @@ interface RequestStruct
      *     - Implementations SHOULD populate the property value from a copy of
      *       the `$_POST` superglobal array but MAY use some other data source,
      *       such as a parsed or decoded representation of the request body.
+     *
+     * - Notes:
+     *
+     *     - **`$_POST` is empty unless the method is exactly `POST`.** PHP
+     *       parses a form body into `$_POST` only for `POST` in uppercase; for
+     *       `PUT`, `PATCH`, `DELETE`, or a lowercase `post`, the body is only
+     *       in `php://input`. An implementation that uppercases the method and
+     *       copies `$_POST` thus reports a `post` request as a `POST` with an
+     *       empty `$body`. An implementation can parse such a body itself, as
+     *       Symfony does for a form-urlencoded `PUT`, `PATCH`, or `DELETE`.
      *
      * @var request_body_array
      */
@@ -91,13 +109,14 @@ interface RequestStruct
      *       empty.
      *
      *     - **`subString()` with a negative offset can fail on `php://input`.**
-     *       For a `PUT` or `PATCH` request, or a `POST` with
-     *       `enable_post_data_reading` off, PHP reads the body only as the
-     *       script reads `php://input`; under CGI, seeking from the end of a
-     *       freshly opened `php://input` failed for each of them. An
-     *       implementation can read the whole body before its first seek, or
-     *       encapsulate a `php://memory` copy of `php://input`, which counts
-     *       as some other data source.
+     *       For a `POST` with `enable_post_data_reading` off, or a request
+     *       whose method is not exactly `POST`, such as `PUT`, `PATCH`, or a
+     *       lowercase `post`, PHP reads the body only as the script reads
+     *       `php://input`; under CGI, seeking from the end of a freshly opened
+     *       `php://input` failed for each of them. An implementation can read
+     *       the whole body before its first seek, or encapsulate a
+     *       `php://memory` copy of `php://input`, which counts as some other
+     *       data source.
      */
     public StringableStream $bodyStream { get; }
 
@@ -134,6 +153,16 @@ interface RequestStruct
      *       `fastcgi_params`, those two keys are present but empty when the
      *       request has neither header, so an implementation can leave out an
      *       empty one.
+     *
+     *     - **`Authorization` can be missing from `$server`.** Under Apache
+     *       with `mod_php`, `$server` has no `HTTP_AUTHORIZATION` unless the
+     *       server configuration adds it, as Apache's `CGIPassAuth` does. PHP
+     *       still gives `PHP_AUTH_USER` and `PHP_AUTH_PW` for a `Basic` header
+     *       and `PHP_AUTH_DIGEST` for a `Digest` one, but no `$server` value
+     *       holds a header with another scheme, such as `Bearer`. As Diactoros
+     *       does, an implementation can read the header from
+     *       `apache_request_headers()` when `HTTP_AUTHORIZATION` is missing,
+     *       which counts as some other data source.
      *
      * @var request_headers_array
      */
@@ -194,7 +223,10 @@ interface RequestStruct
      *       `float`, and when `register_argc_argv` is on, it adds `argv` as an
      *       `array` and `argc` as an `int`. An implementation can cast the
      *       scalar values to strings and leave out the arrays, so that the
-     *       property value fits the `request_server_array` type.
+     *       property value fits the `request_server_array` type. A `(string)`
+     *       cast rounds a `float` to the `precision` setting, 14 significant
+     *       digits by default, so `1700000000.123456` becomes
+     *       `'1700000000.1235'`, while `var_export()` keeps every digit.
      *
      * @var request_server_array
      */
@@ -213,6 +245,12 @@ interface RequestStruct
      *
      *     - **This property is an [Upload-Interop][] [`upload_structs_array`][].**
      *       Thus, `$uploads` takes the place of a `$_FILES` superglobal equivalent.
+     *
+     *     - **An [_UploadStructFactory_][] can build this value from
+     *       `$_FILES`.** Its `newUploadsFromFiles()` method returns an
+     *       `upload_structs_array` indexed as the `$_FILES` fields were, and
+     *       can throw an [_UploadThrowable_][] for a `$_FILES` value that fits
+     *       no `upload_files_*` type.
      *
      * @var upload_structs_array
      */

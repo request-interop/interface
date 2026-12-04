@@ -95,6 +95,8 @@ superglobals and related environment elements.
 [_StringableStream_]: https://github.com/stream-interop/interface#stringablestream
 [_Throwable_]: https://php.net/Throwable
 [_UploadStruct_]: https://github.com/upload-interop/interface#uploadstruct
+[_UploadStructFactory_]: https://github.com/upload-interop/interface#uploadstructfactory
+[_UploadThrowable_]: https://github.com/upload-interop/interface#uploadthrowable
 [_UriStruct_]: https://github.com/uri-interop/interface#uristruct
 [`upload_structs_array`]: https://github.com/upload-interop/interface#uploadtypealiases
 [BCP 14]: https://datatracker.ietf.org/doc/bcp14/

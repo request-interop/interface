@@ -14,7 +14,7 @@ Request-Interop is based on research including the following projects, which mod
 - [Phalcon HTTP Request](https://github.com/phalcon/cphalcon/blob/v3.4.0/phalcon/http/request.zep) (phalcon)
 - [Slim 2](https://github.com/slimphp/Slim/blob/2.x/Slim/Http/Request.php) (slim2)
 - [symfony/http-foundation](https://github.com/symfony/http-foundation/blob/6023ec7607254c87c5e69fb3558255aca440d72b/Request.php) (symfony)
-- [tempestphp/tempest-framework](https://github.com/tempestphp/tempest-framework/blob/main/packages/http/src/IsRequest.php) (tempest)
+- [tempestphp/tempest-framework](https://github.com/tempestphp/tempest-framework/blob/v3.21.0/packages/http/src/IsRequest.php) (tempest)
 - [YAF](https://www.php.net/yaf) (yaf)
 - [yiisoft/yii2-dev](https://github.com/yiisoft/yii2/blob/5fb3f809c59f742537df77e0da1ad36a1175834a/framework/web/Request.php) (yii2)
 - [Zend Framework 1](https://github.com/zendframework/zf1/blob/master/library/Zend/Controller/Request/Http.php) (zf1)
@@ -165,7 +165,7 @@ Note that some projects retain only the native `$_FILES` structure, while others
 | phalcon   | `getUploadedFiles()` | _File_ array                    | Restructured |
 | slim2     | -                    | -                               | -            |
 | symfony   | `$files`             | _FileBag_ class                 | Restructured |
-| tempest   | `files()`            | _Upload_ array                  | Restructured |
+| tempest   | `$files`             | _Upload_ array                  | Restructured |
 | yaf       | `getFiles()`         | `array`                         | Native       |
 | yii2      | -                    | -                               | -            |
 | zf1       | -                    | -                               | -            |
@@ -215,7 +215,7 @@ The projects make the HTTP method of the incoming request accessible via a prope
 | phalcon   | `getMethod()`     | `string`          |
 | slim2     | `getMethod()`     | `string`          |
 | symfony   | `getMethod()`     | `string`          |
-| tempest   | `getMethod()`     | _Method_ enum     |
+| tempest   | `$method`         | _Method_ enum     |
 | yaf       | `getMethod()`     | `string`          |
 | yii2      | `getMethod()`     | `string`          |
 | zf1       | `getMethod()`     | `string`          |
@@ -261,7 +261,7 @@ Most projects provide access to `php://input` via a property or method, though t
 | phalcon   | `getRawBody()`      | `string`                | x   | x    |         |       |
 | slim2     | `getBody()`         | `string`                |     | x    |         |       |
 | symfony   | `getContent()`      | `string\|resource`      |     |      | x       |       |
-| tempest   | `$raw`              | `string`                | x   |      |         |       |
+| tempest   | `$raw`              | `string\|null`          | x   |      |         |       |
 | yaf       | `getRaw()`          | `mixed`                 | x   |      |         |       |
 | yii2      | `getRawBody()`      | `string`                | x   | x    |         |       |
 | zf1       | `getRawBody()`      | `string`                | x   | x    |         |       |

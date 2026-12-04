@@ -63,6 +63,13 @@ namespace RequestInterop\Interface;
  *       `*_[00-0F]` types to enable recursion to 16 dimensions. Consumers need
  *       not use these recursion-enabling type aliases.
  *
+ *     - **Recursion to 16 dimensions allows 17 nested arrays.** The top
+ *       array can hold 16 more levels of arrays, one for each `*_[00-0F]`
+ *       type. For example, the query string `a[b][c]...[q]=1`, whose name
+ *       has 16 bracketed keys, gives a `$_GET` of 17 nested arrays, which
+ *       fits `request_query_array`; a 17th bracketed key gives 18, which
+ *       does not.
+ *
  * @phpstan-type request_cookies_array    array<array-key, string|request_cookies_array_00>
  * @phpstan-type request_cookies_array_00 array<array-key, string|request_cookies_array_01>
  * @phpstan-type request_cookies_array_01 array<array-key, string|request_cookies_array_02>

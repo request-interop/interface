@@ -355,6 +355,12 @@ researched projects.
 - "Coupled" indicates the request object uses the superglobals themselves;
   changes to the superglobals are reflected inside the requested object.
 
+An Injected or Located request that keeps a plain copy of a superglobal still
+shares any reference that other code holds to one of its elements. For example,
+after `$foo = &$_GET['foo']`, a later change to `$foo` also changes
+`getQueryParams()['foo']` on the request that Tempest's
+`RequestFactory::make()` returns.
+
 |           | Injected | Located | Coupled |
 | --------- | -------- | ------- | ------- |
 | aura      | x        |         |         |

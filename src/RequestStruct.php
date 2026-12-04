@@ -90,12 +90,15 @@ interface RequestStruct
      *       `$bodyStream` before calling it gets an empty `$body`. For a
      *       `POST` with `enable_post_data_reading` off, or a request whose
      *       method is not exactly `POST`, an implementation can call
-     *       `request_parse_body()` first; for a multipart body, `php://input`
-     *       is then empty, as it is for a multipart `POST`. A second call
-     *       returns empty arrays and leaves `php://input` empty. For a `POST`
-     *       with `enable_post_data_reading` on, calling `request_parse_body()`
-     *       can leave `php://input` empty, as it does for a form-urlencoded
-     *       or JSON body.
+     *       `request_parse_body()` first; for a form-urlencoded body,
+     *       `php://input` then still holds the body, and for a multipart body,
+     *       `php://input` is then empty, as it is for a multipart `POST`. A
+     *       second call returns empty arrays and leaves `php://input` empty,
+     *       so a factory that calls `request_parse_body()` in each
+     *       `newRequest()` gives its second request an empty `$body` and
+     *       `$bodyStream`. For a form-urlencoded or JSON `POST` with
+     *       `enable_post_data_reading` on, calling `request_parse_body()` can
+     *       leave `php://input` empty.
      *
      * @var request_body_array
      */
@@ -132,7 +135,10 @@ interface RequestStruct
      *       seeking to the end reported success but left the pointer at the
      *       start. An implementation can read the whole body before its first
      *       seek, or encapsulate a `php://memory` copy of `php://input`, which
-     *       counts as some other data source.
+     *       counts as some other data source. For a 5 MB `PUT` under CGI,
+     *       reading the whole body in 64 KB chunks raised `memory_get_usage()`
+     *       by 17 KB, while a `php://memory` copy raised it by about the size
+     *       of the body.
      */
     public StringableStream $bodyStream { get; }
 
@@ -173,6 +179,16 @@ interface RequestStruct
      *       request with one `Content-Type` header, and `CONTENT_LENGTH` and
      *       `HTTP_CONTENT_LENGTH` hold the same value when both are present.
      *
+     *     - **`CONTENT_TYPE` and `HTTP_CONTENT_TYPE` can differ.** For a
+     *       request with two `Content-Type` headers, nginx 1.22 gives
+     *       `CONTENT_TYPE` the first and `HTTP_CONTENT_TYPE` the last, while
+     *       nginx 1.23 and later, like PHP's built-in web server, give both
+     *       keys the two values joined by a comma. PHP parses the body for
+     *       `$_POST` and `request_parse_body()` by the type in
+     *       `CONTENT_TYPE`, or by the first of two joined types, so an
+     *       implementation that takes `CONTENT_TYPE` gives the type PHP parsed
+     *       the body as.
+     *
      *     - **`Authorization` can be missing from `$server`.** Under Apache
      *       with `mod_php`, `$server` has no `HTTP_AUTHORIZATION` unless the
      *       server configuration adds it, as Apache's `CGIPassAuth` does. PHP
@@ -181,7 +197,9 @@ interface RequestStruct
      *       holds a header with another scheme, such as `Bearer`. As Diactoros
      *       does, an implementation can read the header from
      *       `apache_request_headers()` when `HTTP_AUTHORIZATION` is missing,
-     *       which counts as some other data source.
+     *       which counts as some other data source. An implementation can
+     *       rebuild a `Basic` header from `PHP_AUTH_USER` and `PHP_AUTH_PW`,
+     *       as Symfony does.
      *
      *     - **`Authorization` can appear only as
      *       `REDIRECT_HTTP_AUTHORIZATION`.** Under Apache with PHP-FPM through

@@ -250,7 +250,7 @@ Most projects provide access to `php://input` via a property or method, though t
 |           | Access              | Type                    | raw | body | content | input |
 | --------- | ------------------- | ----------------------- | --- | ---- | ------- | ----- |
 | aura      | -                   | -                       |     |      |         |       |
-| cake2     | -                   | -                       |     |      |         | x     |
+| cake2     | `input()`           | `mixed`                 |     |      |         | x     |
 | ci3       | `$raw_input_stream` | `string`                | x   |      |         |       |
 | flight    | `getBody()`         | `string`                |     | x    |         |       |
 | horde     | -                   | -                       |     |      |         |       |

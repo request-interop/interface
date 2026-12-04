@@ -167,7 +167,10 @@ input stream.
           `mod_php` they appear only there. Under nginx with its stock
           `fastcgi_params`, those two keys are present but empty when the
           request has neither header, so an implementation can leave out an
-          empty one.
+          empty one. Under nginx and PHP's built-in web server,
+          `CONTENT_TYPE` and `HTTP_CONTENT_TYPE` hold the same value for a
+          request with one `Content-Type` header, and `CONTENT_LENGTH` and
+          `HTTP_CONTENT_LENGTH` hold the same value when both are present.
 
         - **`Authorization` can be missing from `$server`.** Under Apache
           with `mod_php`, `$server` has no `HTTP_AUTHORIZATION` unless the
@@ -271,6 +274,15 @@ input stream.
           `upload_structs_array` indexed as the `$_FILES` fields were, and
           can throw an [_UploadThrowable_][] for a `$_FILES` value that fits
           no `upload_files_*` type.
+
+        - **`$_FILES` is empty unless the method is exactly `POST`.** As
+          with `$_POST`, PHP parses a `multipart/form-data` body into
+          `$_FILES` only for `POST` in uppercase. For a multipart `PUT`,
+          `PATCH`, `DELETE`, or a lowercase `post`, the second array that
+          `request_parse_body()` returns holds the files, in the shape
+          `$_FILES` has for a `POST`. An implementation can pass that array
+          to `newUploadsFromFiles()`, which counts as some other data
+          source.
 
 - ```php
   public UriInterop\Interface\UriStruct $uri { get; }

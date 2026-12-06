@@ -93,20 +93,20 @@ input stream.
 
         - **`request_parse_body()` returns empty arrays once the script or an
           earlier call has read a form-urlencoded or multipart body.** It
-          parses a form-urlencoded or multipart body that PHP left in
-          `php://input` only if no byte of it has been read yet. An
-          implementation that reads `php://input` for `$bodyStream` before
-          calling it gets an empty `$body`. For a `POST` with
-          `enable_post_data_reading` off, or a request whose method is not
-          exactly `POST`, an implementation can call `request_parse_body()`
-          first; for a form-urlencoded body, `php://input` then still holds
-          the body, and for a multipart body, `php://input` is then empty, as
-          it is for a multipart `POST`. A second call also leaves
-          `php://input` empty, so a factory that calls `request_parse_body()`
-          in each `newRequest()` gives its second request an empty `$body`
-          and `$bodyStream`. For a `POST` with `enable_post_data_reading` on,
-          calling `request_parse_body()` can leave `php://input` empty,
-          whether the body is form-urlencoded, JSON, or of another type.
+          parses such a body that PHP left in `php://input` only if no byte
+          of it has been read yet. An implementation that reads `php://input`
+          for `$bodyStream` before calling it gets an empty `$body`. For a
+          `POST` with `enable_post_data_reading` off, or a request whose
+          method is not exactly `POST`, an implementation can call
+          `request_parse_body()` first; for a form-urlencoded body,
+          `php://input` then still holds the body, and for a multipart body,
+          `php://input` is then empty, as it is for a multipart `POST`. A
+          second call also leaves `php://input` empty, so a factory that
+          calls `request_parse_body()` in each `newRequest()` gives its
+          second request an empty `$body` and `$bodyStream`. For a `POST`
+          with `enable_post_data_reading` on, calling `request_parse_body()`
+          can leave `php://input` empty, whether the body is form-urlencoded,
+          JSON, or of another type.
 
 - ```php
   public StreamInterop\Interface\StringableStream $bodyStream { get; }
@@ -126,11 +126,11 @@ input stream.
           allows for treating the content as either a string or a resource
           stream.
 
-        - **`php://input` is empty for a `multipart/form-data` POST.** PHP
-          parses such a body into `$_POST` and `$_FILES` without keeping it
-          for `php://input`. With `enable_post_data_reading` off, PHP leaves
-          the body in `php://input` instead, and `$_POST` and `$_FILES` stay
-          empty.
+        - **`php://input` is empty once PHP parses a `multipart/form-data`
+          POST.** PHP parses such a body into `$_POST` and `$_FILES` without
+          keeping it for `php://input`. With `enable_post_data_reading` off,
+          PHP leaves the body in `php://input` instead, and `$_POST` and
+          `$_FILES` stay empty.
 
         - **`subString()` with a negative offset can fail on `php://input`.**
           For a `POST` with `enable_post_data_reading` off, or a request
@@ -190,8 +190,8 @@ input stream.
           keys the two values joined by a comma. PHP parses the body for
           `$_POST` and `request_parse_body()` by the type in
           `CONTENT_TYPE`, or by the first of two joined types, so an
-          implementation that takes `CONTENT_TYPE` gives the type PHP parsed
-          the body as.
+          implementation that takes `CONTENT_TYPE` gives a value that starts
+          with the type PHP parsed the body as.
 
         - **`Authorization` can be missing from `$server`.** Under Apache
           with `mod_php`, `$server` has no `HTTP_AUTHORIZATION` unless the
@@ -480,7 +480,7 @@ A longer answer is at [README-PSR-7.md][].
 
 ### How is Request-Interop different from the [Server-Side Request and Response Objects RFC](https://wiki.php.net/rfc/request_response)?
 
-This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays, the headers, the method string, the URI, the uploads, and the body stream properties remain.
+This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays other than `$files`, the headers, the method string, the URI, the uploads, and the body content properties remain.
 
 ### Why is there a separate _RequestStructFactory_ ?
 
@@ -503,7 +503,10 @@ superglobals and related environment elements.
 The values a web server passes to PHP, such as `HTTP_HOST`, `REQUEST_URI`,
 and `SERVER_PORT`, are all strings. PHP adds a few values of its own that are
 not: `REQUEST_TIME` as an `int`, `REQUEST_TIME_FLOAT` as a `float`, and, when
-`register_argc_argv` is on, `argv` as an `array` and `argc` as an `int`.
+`register_argc_argv` is on, `argv` as an `array` and `argc` as an `int`. PHP
+can also turn a variable whose name holds a `[` into an array: under Apache with
+`mod_php`, `SetEnv FOO[bar] x` gives `$_SERVER['FOO']` the value
+`['bar' => 'x']`.
 
 Request-Interop types every `$server` value as a string, so that a consumer
 can use any of them as a string without first checking its type. An

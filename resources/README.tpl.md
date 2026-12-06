@@ -65,7 +65,7 @@ A longer answer is at [README-PSR-7.md][].
 
 ### How is Request-Interop different from the [Server-Side Request and Response Objects RFC](https://wiki.php.net/rfc/request_response)?
 
-This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays, the headers, the method string, the URI, the uploads, and the body stream properties remain.
+This package is an intellectual descendant of that RFC, similar in form but much reduced in scope: only the superglobal-equivalent arrays other than `$files`, the headers, the method string, the URI, the uploads, and the body content properties remain.
 
 ### Why is there a separate _RequestStructFactory_ ?
 
@@ -88,7 +88,10 @@ superglobals and related environment elements.
 The values a web server passes to PHP, such as `HTTP_HOST`, `REQUEST_URI`,
 and `SERVER_PORT`, are all strings. PHP adds a few values of its own that are
 not: `REQUEST_TIME` as an `int`, `REQUEST_TIME_FLOAT` as a `float`, and, when
-`register_argc_argv` is on, `argv` as an `array` and `argc` as an `int`.
+`register_argc_argv` is on, `argv` as an `array` and `argc` as an `int`. PHP
+can also turn a variable whose name holds a `[` into an array: under Apache with
+`mod_php`, `SetEnv FOO[bar] x` gives `$_SERVER['FOO']` the value
+`['bar' => 'x']`.
 
 Request-Interop types every `$server` value as a string, so that a consumer
 can use any of them as a string without first checking its type. An

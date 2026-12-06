@@ -434,13 +434,6 @@ It adds no class members.
       `*_[00-0F]` types to enable recursion to 16 dimensions. Consumers need
       not use these recursion-enabling type aliases.
 
-    - **Recursion to 16 dimensions allows 17 nested arrays.** The top
-      array can hold 16 more levels of arrays, one for each `*_[00-0F]`
-      type. For example, the query string `a[b][c]...[q]=1`, whose name
-      has 16 bracketed keys, gives a `$_GET` of 17 nested arrays, which
-      fits `request_query_array`; a 17th bracketed key gives 18, which
-      does not.
-
 ## Implementations
 
 Implementations advertised as readonly or immutable MUST be deeply readonly or immutable. With the exception of [_StringableStream_][] implementations meeting the specified readonly or immutable conditions, they MUST NOT encapsulate any references, resources, mutable objects, objects or arrays encapsulating references or resources or mutable objects, and so on.

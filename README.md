@@ -47,7 +47,7 @@ input stream.
       interface only guarantees readability; writability is outside the scope
       of this package.
 
-    - **The properties and the superglobals are decoupled from each
+    - **The properties and the superglobals are to be decoupled from each
       other.** For example, this means that change to `$_GET` does not
       result in a corresponding change to `$query`. This is to keep the
       request object free from global mutable state.

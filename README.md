@@ -446,9 +446,9 @@ Notes:
 
 - **"Advertised as readonly or immutable" includes a class name or documentation that says so.** Request-Interop defines no readonly or immutable interface to implement, so an implementation named `ReadonlyRequest`, or one documented as readonly or immutable, takes on the deeply readonly or immutable requirements above.
 
-- **The [_StringableStream_][] exception's conditions are the directives of [_ReadonlyStream_][] or [_ImmutableStream_][].** A stream can meet them without implementing either interface; for example, one that opens `php://input` itself and does not expose it meets the [_ReadonlyStream_][] conditions.
+- **The readonly or immutable conditions for a [_StringableStream_][] are the directives of [_ReadonlyStream_][] or [_ImmutableStream_][].** A stream can meet them without implementing either interface; for example, one that opens `php://input` itself and does not expose it meets the [_ReadonlyStream_][] conditions.
 
-- **The URI and the uploads have no such exception.** In a readonly or immutable implementation, the [_UriStruct_][] in `$uri` and each [_UploadStruct_][] in `$uploads` are deeply readonly or immutable too.
+- **The URI and the uploads are not exempt.** In a readonly or immutable implementation, the [_UriStruct_][] in `$uri` and each [_UploadStruct_][] in `$uploads` are deeply readonly or immutable too.
 
 - **Reference implementations** are available at <https://github.com/request-interop/impl>.
 

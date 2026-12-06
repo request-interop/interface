@@ -201,7 +201,7 @@ interface RequestStruct
      *       header without its scheme: `Digest username="u", realm="r"` gives
      *       `username="u", realm="r"`.
      *
-     *     - **After an `.htaccess` rewrite, `Authorization` can appear only as
+     *     - **An `.htaccess` rewrite can rename `HTTP_AUTHORIZATION` to
      *       `REDIRECT_HTTP_AUTHORIZATION`.** Under Apache with PHP-FPM through
      *       `mod_proxy_fcgi`, no `$server` value holds the header unless the
      *       server configuration adds it, as an `.htaccess` rewrite rule that

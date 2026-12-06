@@ -83,6 +83,18 @@ Further, Request-Interop opines that a separate factory interface better
 separates the concern of creating or building the _RequestStruct_ using the
 superglobals and related environment elements.
 
+### Why are the `request_server_array` values only strings?
+
+The values a web server passes to PHP, such as `HTTP_HOST`, `REQUEST_URI`,
+and `SERVER_PORT`, are all strings. PHP adds a few values of its own that are
+not: `REQUEST_TIME` as an `int`, `REQUEST_TIME_FLOAT` as a `float`, and, when
+`register_argc_argv` is on, `argv` as an `array` and `argc` as an `int`.
+
+Request-Interop types every `$server` value as a string, so that a consumer
+can use any of them as a string without first checking its type. An
+implementation can cast PHP's own scalar values to strings and leave out the
+arrays.
+
 * * *
 
 [_Exception_]: https://php.net/Exception

@@ -53,12 +53,11 @@ input stream.
       request object free from global mutable state.
 
     - **A copy of a superglobal still shares its references.** When other
-      code holds a reference to an element, as after
-      `$foo = &$_GET['foo']`, a plain `$this->query = $_GET` carries that
-      reference into the property, so a later change to `$foo` or to
-      `$_GET['foo']` changes `$query` too, and the property does not remain
-      independent of `$_GET`. An implementation can copy each element by
-      value, descending into nested arrays, so that the property shares no
+      code holds a reference to an element, as after `$foo = &$_GET['foo']`,
+      a plain `$this->query = $_GET` carries that reference into the
+      property, so a later change to `$foo` or to `$_GET['foo']` changes
+      `$query` too. An implementation can copy each element by value,
+      descending into nested arrays, so that the property shares no
       references with the superglobal.
 
     - **A copy of a superglobal can nest deeper than its property type
@@ -88,8 +87,8 @@ input stream.
           parses a form body into `$_POST` only for `POST` in uppercase; for
           `PUT`, `PATCH`, `DELETE`, or a lowercase `post`, the body is only
           in `php://input`. An implementation that uppercases the method and
-          copies `$_POST` thus reports a `post` request as a `POST` with an
-          empty `$body`. An implementation can parse such a body itself.
+          copies `$_POST` reports a `post` request as a `POST` with an empty
+          `$body`. An implementation can parse such a body itself.
 
         - **`request_parse_body()` returns empty arrays once the script or an
           earlier call has read a form-urlencoded or multipart body.** It
@@ -201,9 +200,9 @@ input stream.
           holds a header with another scheme, such as `Bearer`. An
           implementation can read the header from `apache_request_headers()`
           when `HTTP_AUTHORIZATION` is missing, which counts as some other
-          data source. An implementation can rebuild a `Basic` header from
-          `PHP_AUTH_USER` and `PHP_AUTH_PW`. `PHP_AUTH_DIGEST` holds the
-          header without its scheme: `Digest username="u", realm="r"` gives
+          data source, or rebuild a `Basic` header from `PHP_AUTH_USER` and
+          `PHP_AUTH_PW`. `PHP_AUTH_DIGEST` holds the header without its
+          scheme: `Digest username="u", realm="r"` gives
           `username="u", realm="r"`.
 
         - **An `.htaccess` rewrite can rename `HTTP_AUTHORIZATION` to

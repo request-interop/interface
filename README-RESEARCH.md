@@ -307,7 +307,7 @@ Signatures are as follows:
 | ci3       | `public function __construct()`                                                      |
 | flight    | `public function __construct(array $config = [])`                                    |
 | horde     | -                                                                                    |
-| joomla    | `public function __construct(?array $source = $_REQUEST, array $options = [])`       |
+| joomla    | `public function __construct(?array $source = null, array $options = [])`            |
 | klein     | `public static function createFromGlobals(): Request`                                |
 | mediawiki | `public function __construct()`                                                      |
 | nette     | `public function RequestFactory::fromGlobals(): Request`                             |
@@ -315,11 +315,12 @@ Signatures are as follows:
 | slim2     | `public function __construct(\Slim\Environment $env)`                                |
 | symfony   | `public static function createFromGlobals(): static`                                 |
 | tempest   | `public function RequestFactory::make(): PsrRequest`                                 |
-| yaf       | `public function __construct(?string $uri = null, ?string $base_uri = null)` |
+| yaf       | `public function __construct(?string $uri = null, ?string $base_uri = null)`         |
 | yii2      | -                                                                                    |
 | zf1       | `public function __construct(string\|Zend_Uri\|null $uri = null)`                    |
 
 Note that some of the projects do not have a constructor for the request object.
+When `$source` is null, joomla's `Input` uses `$_REQUEST`.
 
 ### Factory Failure
 

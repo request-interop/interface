@@ -80,8 +80,7 @@ interface RequestStruct
      *       `PUT`, `PATCH`, `DELETE`, or a lowercase `post`, the body is only
      *       in `php://input`. An implementation that uppercases the method and
      *       copies `$_POST` thus reports a `post` request as a `POST` with an
-     *       empty `$body`. An implementation can parse such a body itself, as
-     *       Symfony does for a form-urlencoded `PUT`, `PATCH`, or `DELETE`.
+     *       empty `$body`. An implementation can parse such a body itself.
      *
      *     - **`request_parse_body()` returns empty arrays once the script or an
      *       earlier call has read the body.** It parses a form-urlencoded or
@@ -194,13 +193,12 @@ interface RequestStruct
      *       server configuration adds it, as Apache's `CGIPassAuth` does. PHP
      *       still gives `PHP_AUTH_USER` and `PHP_AUTH_PW` for a `Basic` header
      *       and `PHP_AUTH_DIGEST` for a `Digest` one, but no `$server` value
-     *       holds a header with another scheme, such as `Bearer`. As Diactoros
-     *       does, an implementation can read the header from
-     *       `apache_request_headers()` when `HTTP_AUTHORIZATION` is missing,
-     *       which counts as some other data source. An implementation can
-     *       rebuild a `Basic` header from `PHP_AUTH_USER` and `PHP_AUTH_PW`,
-     *       as Symfony does. `PHP_AUTH_DIGEST` holds the header without its
-     *       scheme: `Digest username="u", realm="r"` gives
+     *       holds a header with another scheme, such as `Bearer`. An
+     *       implementation can read the header from `apache_request_headers()`
+     *       when `HTTP_AUTHORIZATION` is missing, which counts as some other
+     *       data source. An implementation can rebuild a `Basic` header from
+     *       `PHP_AUTH_USER` and `PHP_AUTH_PW`. `PHP_AUTH_DIGEST` holds the
+     *       header without its scheme: `Digest username="u", realm="r"` gives
      *       `username="u", realm="r"`.
      *
      *     - **`Authorization` can appear only as
@@ -210,10 +208,9 @@ interface RequestStruct
      *       sets `HTTP_AUTHORIZATION` can. When a later rule in that file
      *       rewrites the request to a front controller with the `[END]` flag,
      *       `$server` has `REDIRECT_HTTP_AUTHORIZATION` instead, and
-     *       `apache_request_headers()` does not return the header. As
-     *       Diactoros does, an implementation can read
-     *       `REDIRECT_HTTP_AUTHORIZATION` when `HTTP_AUTHORIZATION` is
-     *       missing.
+     *       `apache_request_headers()` does not return the header. An
+     *       implementation can read `REDIRECT_HTTP_AUTHORIZATION` when
+     *       `HTTP_AUTHORIZATION` is missing.
      *
      * @var request_headers_array
      */
@@ -233,10 +230,9 @@ interface RequestStruct
      *     - **`REQUEST_METHOD` can be missing or lowercase.** Under the CLI,
      *       `$_SERVER` has no `REQUEST_METHOD`, and PHP keeps the method as the
      *       server passed it; for example, under Apache with `mod_php`, a
-     *       request sent with the method `get` gives `'get'`. As Symfony's
-     *       `getMethod()` does, an implementation can uppercase the value and
-     *       use `GET` when it is missing, so that the property value fits the
-     *       `request_method_string` type.
+     *       request sent with the method `get` gives `'get'`. An implementation
+     *       can uppercase the value and use `GET` when it is missing, so that
+     *       the property value fits the `request_method_string` type.
      *
      * @var request_method_string
      */

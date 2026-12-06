@@ -206,7 +206,7 @@ input stream.
           header without its scheme: `Digest username="u", realm="r"` gives
           `username="u", realm="r"`.
 
-        - **`Authorization` can appear only as
+        - **After an `.htaccess` rewrite, `Authorization` can appear only as
           `REDIRECT_HTTP_AUTHORIZATION`.** Under Apache with PHP-FPM through
           `mod_proxy_fcgi`, no `$server` value holds the header unless the
           server configuration adds it, as an `.htaccess` rewrite rule that
@@ -230,11 +230,10 @@ input stream.
 
     - Notes:
 
-        - **`REQUEST_METHOD` can be missing or lowercase.** Under the CLI,
-          `$_SERVER` has no `REQUEST_METHOD`, and PHP keeps the method as the
+        - **`REQUEST_METHOD` can be lowercase.** PHP keeps the method as the
           server passed it; for example, under Apache with `mod_php`, a
           request sent with the method `get` gives `'get'`. An implementation
-          can uppercase the value and use `GET` when it is missing, so that
+          can uppercase the value, and use `GET` when there is none, so that
           the property value fits the `request_method_string` type.
 
 - ```php

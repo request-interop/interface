@@ -93,9 +93,12 @@ interface RequestStruct
      *       `php://input` is then empty, as it is for a multipart `POST`. A
      *       second call also leaves `php://input` empty, so a factory that
      *       calls `request_parse_body()` in each `newRequest()` gives its
-     *       second request an empty `$body` and `$bodyStream`. For a `POST`
-     *       with `enable_post_data_reading` on, calling `request_parse_body()`
-     *       can leave `php://input` empty, whether the body is form-urlencoded,
+     *       second request an empty `$body` and `$bodyStream`.
+     *
+     *     - **`request_parse_body()` can leave `php://input` empty for a
+     *       `POST` with `enable_post_data_reading` on.** An implementation
+     *       that opens `php://input` for `$bodyStream` after calling it can
+     *       get an empty `$bodyStream`, whether the body is form-urlencoded,
      *       JSON, or of another type.
      *
      * @var request_body_array
